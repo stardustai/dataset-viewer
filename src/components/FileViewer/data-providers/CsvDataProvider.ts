@@ -442,9 +442,17 @@ export class CsvDataProvider implements DataProvider {
     if (lowerValue === 'true') return true;
     if (lowerValue === 'false') return false;
 
-    // 数字处理
-    if (!isNaN(Number(trimmedValue)) && trimmedValue !== '') {
-      return Number(trimmedValue);
+    // Keep identifiers with leading zeros or integers that would lose precision.
+    const numberValue = Number(trimmedValue);
+    const hasLeadingZeros = /^[+-]?0\d/.test(trimmedValue);
+    const isUnsafeInteger = Number.isInteger(numberValue) && !Number.isSafeInteger(numberValue);
+    if (
+      trimmedValue !== '' &&
+      Number.isFinite(numberValue) &&
+      !hasLeadingZeros &&
+      !isUnsafeInteger
+    ) {
+      return numberValue;
     }
 
     return trimmedValue;
